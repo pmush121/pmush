@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subway Surfers Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 50%, #FFE4B5 100%);
+            border: 3px solid #333;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .game-header {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .score-display {
+            display: flex;
+            gap: 20px;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: #FFD700;
+        }
+
+        .score-value {
+            font-size: 24px;
+            color: #00FF00;
+        }
+
+        .player {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            background: linear-gradient(135deg, #FF6B6B, #FF4444);
+            border-radius: 10px;
+            bottom: 60px;
+            left: 180px;
+            z-index: 50;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+            transition: left 0.1s ease-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #FF2222;
+        }
+
+        .player::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+        }
+
+        .obstacle {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            background: linear-gradient(135deg, #FF6B6B, #FF8888);
+            border-radius: 8px;
+            border: 2px solid #CC0000;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+        }
+
+        .coin {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle at 30% 30%, #FFD700, #FFA500);
+            border-radius: 50%;
+            border: 2px solid #FF8C00;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .track {
+            position: absolute;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.1) 50%, transparent 100%);
+            border-top: 2px dashed #888;
+            border-bottom: 2px dashed #888;
+        }
+
+        .game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            visibility: hidden;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .game-over-screen.active {
+            visibility: visible;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .game-over-content {
+            text-align: center;
+        }
+
+        .game-over-content h1 {
+            font-size: 48px;
+            margin-bottom: 30px;
+            color: #FF6B6B;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.8);
+        }
+
+        .game-over-content p {
+            font-size: 24px;
+            margin-bottom: 40px;
+        }
+
+        .final-stats {
+            font-size: 18px;
+            margin-bottom: 40px;
+            line-height: 2;
+        }
+
+        .final-stats div {
+            color: #FFD700;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            z-index: 50;
+        }
+
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .start-screen.hidden {
+            display: none;
+        }
+
+        .start-screen h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .start-screen p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 300px;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .difficulty-buttons button {
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+
+        .power-up {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at 30% 30%, #00FF00, #00AA00);
+            border-radius: 50%;
+            border: 2px solid #00DD00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.8);
+            animation: pulse 0.6s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .shield {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 3px solid #00FF00;
+            border-radius: 50%;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 255, 0, 0.1);
+            animation: float 2s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="start-screen" id="startScreen">
+            <h1>🚇 SUBWAY SURFERS</h1>
+            <p>Dodge obstacles, collect coins, and achieve the highest score!</p>
+            <div class="difficulty-buttons">
+                <button onclick="game.startGame('easy')">Easy</button>
+                <button onclick="game.startGame('medium')">Medium</button>
+                <button onclick="game.startGame('hard')">Hard</button>
+            </div>
+        </div>
+
+        <div class="game-header">
+            <div class="score-display">
+                <div class="score-item">
+                    <span class="score-label">SCORE</span>
+                    <span class="score-value" id="scoreDisplay">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label">COINS</span>
+                    <span class="score-value" id="coinsDisplay">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="player" id="player"></div>
+
+        <div class="game-over-screen" id="gameOverScreen">
+            <div class="game-over-content">
+                <h1>GAME OVER!</h1>
+                <div class="final-stats">
+                    <div>Final Score: <span id="finalScore">0</span></div>
+                    <div>Coins Collected: <span id="finalCoins">0</span></div>
+                </div>
+                <button onclick="location.reload()">Play Again</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            Use ARROW KEYS or A/D to move
+        </div>
+    </div>
+
+    <script>
+        const game = {
+            gameContainer: document.getElementById('gameContainer'),
+            player: document.getElementById('player'),
+            gameOverScreen: document.getElementById('gameOverScreen'),
+            startScreen: document.getElementById('startScreen'),
+            score: 0,
+            coins: 0,
+            gameActive: false,
+            playerX: 180,
+            difficulty: 'medium',
+            obstacleSpeed: 5,
+            spawnRate: 100,
+            scrollY: 0,
+            shield: false,
+            shieldTime: 0,
+
+            difficulties: {
+                easy: { speed: 4, spawnRate: 120, score: 1 },
+                medium: { speed: 6, spawnRate: 100, score: 2 },
+                hard: { speed: 8, spawnRate: 80, score: 3 }
+            },
+
+            init() {
+                document.addEventListener('keydown', (e) => this.handleKeyDown(e));
+                document.addEventListener('keyup', (e) => this.handleKeyUp(e));
+                
+                // Touch controls for mobile
+                this.gameContainer.addEventListener('touchstart', (e) => {
+                    const touch = e.touches[0];
+                    this.touchStartX = touch.clientX;
+                });
+                
+                this.gameContainer.addEventListener('touchmove', (e) => {
+                    if (!this.gameActive) return;
+                    const touch = e.touches[0];
+                    const diff = touch.clientX - this.touchStartX;
+                    
+                    if (diff < -30) {
+                        this.playerX = Math.max(40, this.playerX - 10);
+                        this.touchStartX = touch.clientX;
+                    } else if (diff > 30) {
+                        this.playerX = Math.min(360, this.playerX + 10);
+                        this.touchStartX = touch.clientX;
+                    }
+                    this.updatePlayerPosition();
+                });
+            },
+
+            startGame(difficulty) {
+                this.difficulty = difficulty;
+                const settings = this.difficulties[difficulty];
+                this.obstacleSpeed = settings.speed;
+                this.spawnRate = settings.spawnRate;
+                this.scoreMultiplier = settings.score;
+                
+                this.startScreen.classList.add('hidden');
+                this.gameActive = true;
+                this.score = 0;
+                this.coins = 0;
+                this.playerX = 180;
+                this.scrollY = 0;
+                this.shield = false;
+                this.shieldTime = 0;
+                
+                this.updateScore();
+                this.gameLoop();
+            },
+
+            handleKeyDown(e) {
+                if (!this.gameActive) return;
+                
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                    this.playerX = Math.max(40, this.playerX - 20);
+                    this.updatePlayerPosition();
+                } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                    this.playerX = Math.min(360, this.playerX + 20);
+                    this.updatePlayerPosition();
+                }
+            },
+
+            handleKeyUp(e) {
+                // Can add continuous movement here if needed
+            },
+
+            updatePlayerPosition() {
+                this.player.style.left = this.playerX + 'px';
+            },
+
+            spawnObstacle() {
+                if (Math.random() % 100 > this.spawnRate) return;
+
+                const obstacle = document.createElement('div');
+                obstacle.className = 'obstacle';
+                
+                const lanes = [60, 160, 260];
+                const randomLane = lanes[Math.floor(Math.random() * lanes.length)];
+                
+                obstacle.style.left = randomLane + 'px';
+                obstacle.style.top = '-60px';
+                
+                obstacle.dataset.x = randomLane;
+                obstacle.dataset.y = -60;
+                
+                this.gameContainer.appendChild(obstacle);
+                return obstacle;
+            },
+
+            spawnCoin() {
+                if (Math.random() > 0.15) return;
+
+                const coin = document.createElement('div');
+                coin.className = 'coin';
+                
+                const lanes = [75, 175, 275];
+                const randomLane = lanes[Math.floor(Math.random() * lanes.length)];
+                
+                coin.style.left = randomLane + 'px';
+                coin.style.top = '-25px';
+                
+                coin.dataset.x = randomLane;
+                coin.dataset.y = -25;
+                coin.dataset.collected = false;
+                
+                this.gameContainer.appendChild(coin);
+                return coin;
+            },
+
+            spawnPowerUp() {
+                if (Math.random() > 0.05) return;
+
+                const powerUp = document.createElement('div');
+                powerUp.className = 'power-up';
+                
+                const lanes = [75, 175, 275];
+                const randomLane = lanes[Math.floor(Math.random() * lanes.length)];
+                
+                powerUp.style.left = randomLane + 'px';
+                powerUp.style.top = '-30px';
+                
+                powerUp.dataset.x = randomLane;
+                powerUp.dataset.y = -30;
+                powerUp.dataset.collected = false;
+                
+                this.gameContainer.appendChild(powerUp);
+                return powerUp;
+            },
+
+            checkCollision(elementX, elementY, elementWidth = 40, elementHeight = 50) {
+                const playerX = this.playerX;
+                const playerY = 550;
+                const playerWidth = 40;
+                const playerHeight = 50;
+
+                return !(elementX + elementWidth < playerX ||
+                        elementX > playerX + playerWidth ||
+                        elementY + elementHeight < playerY ||
+                        elementY > playerY + playerHeight);
+            },
+
+            gameOver() {
+                this.gameActive = false;
+                document.getElementById('finalScore').textContent = this.score;
+                document.getElementById('finalCoins').textContent = this.coins;
+                this.gameOverScreen.classList.add('active');
+            },
+
+            updateScore() {
+                document.getElementById('scoreDisplay').textContent = this.score;
+                document.getElementById('coinsDisplay').textContent = this.coins;
+            },
+
+            gameLoop() {
+                if (!this.gameActive) return;
+
+                this.scrollY += this.obstacleSpeed;
+                
+                // Spawn new items
+                this.spawnObstacle();
+                this.spawnCoin();
+                this.spawnPowerUp();
+
+                // Update shield
+                if (this.shield) {
+                    this.shieldTime--;
+                    if (this.shieldTime <= 0) {
+                        this.shield = false;
+                        const existingShield = this.player.querySelector('.shield');
+                        if (existingShield) existingShield.remove();
+                    }
+                }
+
+                // Update all obstacles
+                const obstacles = document.querySelectorAll('.obstacle');
+                obstacles.forEach(obs => {
+                    const y = parseFloat(obs.dataset.y) + this.obstacleSpeed;
+                    obs.dataset.y = y;
+                    obs.style.top = y + 'px';
+
+                    if (this.checkCollision(parseFloat(obs.dataset.x), y, 80, 60)) {
+                        if (this.shield) {
+                            this.shield = false;
+                            const shieldElement = this.player.querySelector('.shield');
+                            if (shieldElement) shieldElement.remove();
+                            obs.remove();
+                        } else {
+                            this.gameOver();
+                            return;
+                        }
+                    }
+
+                    if (y > 600) {
+                        obs.remove();
+                        this.score += this.scoreMultiplier;
+                        this.updateScore();
+                    }
+                });
+
+                // Update all coins
+                const coins = document.querySelectorAll('.coin');
+                coins.forEach(coin => {
+                    const y = parseFloat(coin.dataset.y) + this.obstacleSpeed;
+                    coin.dataset.y = y;
+                    coin.style.top = y + 'px';
+
+                    if (!coin.dataset.collected && this.checkCollision(parseFloat(coin.dataset.x), y, 25, 25)) {
+                        coin.dataset.collected = true;
+                        this.coins += 1;
+                        coin.style.background = 'rgba(255, 215, 0, 0)';
+                        coin.style.border = 'none';
+                        this.updateScore();
+                        setTimeout(() => coin.remove(), 100);
+                    }
+
+                    if (y > 600) {
+                        coin.remove();
+                    }
+                });
+
+                // Update all power-ups
+                const powerUps = document.querySelectorAll('.power-up');
+                powerUps.forEach(powerUp => {
+                    const y = parseFloat(powerUp.dataset.y) + this.obstacleSpeed;
+                    powerUp.dataset.y = y;
+                    powerUp.style.top = y + 'px';
+
+                    if (!powerUp.dataset.collected && this.checkCollision(parseFloat(powerUp.dataset.x), y, 30, 30)) {
+                        powerUp.dataset.collected = true;
+                        this.shield = true;
+                        this.shieldTime = 300;
+                        
+                        // Add shield visual
+                        const shield = document.createElement('div');
+                        shield.className = 'shield';
+                        this.player.appendChild(shield);
+                        
+                        powerUp.style.background = 'rgba(0, 255, 0, 0)';
+                        powerUp.style.border = 'none';
+                        setTimeout(() => powerUp.remove(), 100);
+                    }
+
+                    if (y > 600) {
+                        powerUp.remove();
+                    }
+                });
+
+                requestAnimationFrame(() => this.gameLoop());
+            }
+        };
+
+        // Initialize the game
+        game.init();
+    </script>
+</body>
+</html>
